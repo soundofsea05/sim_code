@@ -1,0 +1,85 @@
+
+<mujoco model="first_robot_arm">
+
+  <compiler angle="radian"/>
+
+  <option gravity="0 0 -9.81"/>
+
+  <default>
+    <joint damping="1" armature="0.01"/>
+    <geom density="1000" rgba="0.2 0.5 0.8 1"/>
+  </default>
+
+  <worldbody>
+
+    <!-- 照明 -->
+    <light pos="0 0 3" dir="0 0 -1"/>
+
+    <!-- 床 -->
+    <geom name="floor"
+          type="plane"
+          pos="0 0 0"
+          size="2 2 0.1"
+          rgba="0.8 0.8 0.8 1"/>
+
+    <!-- アームの土台 -->
+    <body name="base" pos="0 0 0.8">
+
+      <geom name="base_geom"
+            type="cylinder"
+            size="0.08 0.05"
+            rgba="0.3 0.3 0.3 1"/>
+
+      <!-- 第1リンク -->
+      <body name="link1" pos="0 0 0.05">
+
+        <joint name="shoulder"
+               type="hinge"
+               axis="0 1 0"
+               range="-1.57 1.57"/>
+
+        <geom name="upper_arm"
+              type="capsule"
+              fromto="0 0 0 0.35 0 0"
+              size="0.025"/>
+
+        <!-- 第2リンク -->
+        <body name="link2" pos="0.35 0 0">
+
+          <joint name="elbow"
+                 type="hinge"
+                 axis="0 1 0"
+                 range="-1.57 1.57"/>
+
+          <geom name="forearm"
+                type="capsule"
+                fromto="0 0 0 0.3 0 0"
+                size="0.022"
+                rgba="0.8 0.4 0.2 1"/>
+
+          <!-- 先端位置 -->
+          <site name="end_effector"
+                pos="0.3 0 0"
+                size="0.03"
+                rgba="1 0 0 1"/>
+
+        </body>
+      </body>
+    </body>
+
+  </worldbody>
+
+  <!-- 関節を動かすアクチュエータ -->
+  <actuator>
+    <position joint="shoulder"
+              kp="50"
+              ctrlrange="-1.57 1.57"
+              ctrllimited="true"/>
+
+    <position joint="elbow"
+              kp="30"
+              ctrlrange="-1.57 1.57"
+              ctrllimited="true"/>
+</actuator>
+
+</mujoco>
