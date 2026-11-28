@@ -8,7 +8,7 @@ from pathlib import Path
 # =====================================
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-MODEL_PATH = PROJECT_DIR / "models" / "SRL_v3.xml"
+MODEL_PATH = PROJECT_DIR / "models" / "SRL_v4.xml"
 
 model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
 data = mujoco.MjData(model)
