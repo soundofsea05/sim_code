@@ -31,7 +31,7 @@
             <!-- Motor 1 : Shoulder Roll (X-axis) -->
             <!-- ================================= -->
 
-            <body name="motor1" pos="0.08 0 0">
+            <body name="motor1" pos="0.03 0 0">
 
                 <joint name="joint_shoulder_roll"
                     type="hinge"

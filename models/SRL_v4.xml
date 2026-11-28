@@ -1,0 +1,372 @@
+<mujoco model="SRL_6DOF_jamming_v4">
+    <asset>
+        <texture type="skybox" 
+        builtin="flat" 
+        rgb1="0.6 0.8 0.9" 
+        rgb2="0.6 0.8 0.9" 
+        width="512" 
+        height="512"/>
+    </asset>
+    <compiler angle="radian"/>
+
+    <!-- 【修正1】integrator="implicitfast" を追加。
+         位置サーボの kv(速度ダンピング)を安定に計算するための設定。
+         未指定(Euler)だと、慣性の小さいroll軸で数ステップ以内に発散する。 -->
+    <option timestep="0.002" integrator="implicitfast"/>
+
+
+    <worldbody>
+
+        <!-- ================================= -->
+        <!-- Base -->
+        <!-- ================================= -->
+
+        <body name="base" pos="0 0 0.85">
+
+            <!-- Base Plate -->
+            <geom name="base_plate"
+                type="box"
+                pos="-0.04 0 0"
+                size="0.04 0.18 0.25"
+                rgba="0.25 0.25 0.28 1"/>
+
+
+            <!-- ================================= -->
+            <!-- Motor 1 : Shoulder Roll (X-axis) -->
+            <!-- 【修正2】円柱の向きを関節軸に合わせた(motor1,3,4,5) -->
+            <!-- ================================= -->
+
+            <body name="motor1" pos="0.08 0 0">
+
+                <joint name="joint_shoulder_roll"
+                    type="hinge"
+                    axis="1 0 0"
+                    range="-3.14 3.14"
+                    limited="true"/>
+
+                <geom name="motor1_body"
+                    type="cylinder"
+                    size="0.05 0.03"
+                    quat="0.7071 0 0.7071 0"
+                    mass="0.85"
+                    rgba="0.9 0.2 0.2 1"/>
+
+
+                <!-- ================================= -->
+                <!-- Motor 2 : Shoulder Yaw (Z-axis) -->
+                <!-- ================================= -->
+
+                <body name="motor2" pos="0.06 0 0">
+
+                    <joint name="joint_shoulder_yaw"
+                        type="hinge"
+                        axis="0 0 1"
+                        range="-3.14 3.14"
+                        limited="true"/>
+
+                    <geom name="motor2_body"
+                        type="cylinder"
+                        size="0.05 0.03"
+                        mass="0.85"
+                        rgba="1 0.5 0.1 1"/>
+
+
+                    <!-- ================================= -->
+                    <!-- Link 1 : Motor2 - Motor3 -->
+                    <!-- ================================= -->
+
+                    <geom name="link1"
+                        type="cylinder"
+                        pos="0.15 0 0"
+                        size="0.02 0.15"
+                        quat="0.7071 0 0.7071 0"
+                        mass="0.07"
+                        rgba="0.8 0.65 0.3 1"/>
+
+
+                    <!-- ================================= -->
+                    <!-- Motor 3 : Elbow Pitch (Y-axis) -->
+                    <!-- ================================= -->
+
+                    <body name="motor3" pos="0.3 0 0">
+
+                        <joint name="joint_elbow_pitch"
+                            type="hinge"
+                            axis="0 1 0"
+                            range="-3.14 3.14"
+                            limited="true"/>
+
+                        <geom name="motor3_body"
+                            type="cylinder"
+                            size="0.04 0.035"
+                            quat="0.7071 0.7071 0 0"
+                            mass="0.75"
+                            rgba="1 0.85 0.1 1"/>
+
+
+                        <!-- ================================= -->
+                        <!-- Link 2 : Motor3 - Motor4 -->
+                        <!-- ================================= -->
+
+                        <geom name="link2"
+                            type="cylinder"
+                            pos="0.15 0 0"
+                            size="0.02 0.15"
+                            quat="0.7071 0 0.7071 0"
+                            mass="0.07"
+                            rgba="0.3 0.7 0.6 1"/>
+
+
+                        <!-- ================================= -->
+                        <!-- Motor 4 : Hand Roll (X-axis) -->
+                        <!-- ================================= -->
+
+                        <body name="motor4" pos="0.3 0 0">
+
+                            <joint name="joint_hand_roll"
+                                type="hinge"
+                                axis="1 0 0"
+                                range="-3.14 3.14"
+                                limited="true"/>
+
+                            <geom name="motor4_body"
+                                type="cylinder"
+                                size="0.025 0.025"
+                                quat="0.7071 0 0.7071 0"
+                                mass="0.35"
+                                rgba="0.2 0.8 0.3 1"/>
+
+
+                            <!-- ================================= -->
+                            <!-- Motor 5 : Hand Pitch (Y-axis) -->
+                            <!-- ================================= -->
+
+                            <body name="motor5" pos="0.05 0 0">
+
+                                <joint name="joint_hand_pitch"
+                                    type="hinge"
+                                    axis="0 1 0"
+                                    range="-3.14 3.14"
+                                    limited="true"/>
+
+                                <geom name="motor5_body"
+                                    type="cylinder"
+                                    size="0.025 0.025"
+                                    quat="0.7071 0.7071 0 0"
+                                    mass="0.35"
+                                    rgba="0.2 0.4 1 1"/>
+
+
+                                <!-- ================================= -->
+                                <!-- Link 3 : Motor5 - Motor6 -->
+                                <!-- 仮に300 mmとして設定 -->
+                                <!-- ================================= -->
+
+                                <geom name="link3"
+                                    type="cylinder"
+                                    pos="0.15 0 0"
+                                    size="0.02 0.15"
+                                    quat="0.7071 0 0.7071 0"
+                                    mass="0.07"
+                                    rgba="0.6 0.6 0.65 1"/>
+
+
+                                <!-- ================================= -->
+                                <!-- Motor 6 : Hand Yaw (Z-axis) -->
+                                <!-- ================================= -->
+
+                                <body name="motor6" pos="0.3 0 0">
+
+                                    <joint name="joint_hand_yaw"
+                                        type="hinge"
+                                        axis="0 0 1"
+                                        range="-3.14 3.14"
+                                        limited="true"/>
+
+                                    <geom name="motor6_body"
+                                        type="cylinder"
+                                        size="0.025 0.025"
+                                        mass="0.19"
+                                        rgba="0.9 0.3 0.8 1"/>
+
+
+                                    <!-- ================================= -->
+                                    <!-- Hand -->
+                                    <!-- ================================= -->
+
+                                    <body name="hand" pos="0.025 0 0">
+                                        <!-- ================================= -->
+                                        <!-- ジャミンググリッパー(中心軸 + 指3本)    -->
+                                        <!--   軸方向 = hand座標系の+X               -->
+                                        <!--   寸法はCAD(Gripper.stp / Gripper_1.stp)から取得 -->
+                                        <!-- ================================= -->
+
+                                        <!-- 中心軸 Φ50 (先端面は x=0.121) -->
+                                        <geom name="gripper_shaft"
+                                            type="cylinder"
+                                            fromto="0 0 0  0.121 0 0"
+                                            size="0.025"
+                                            mass="0.30"
+                                            rgba="0.85 0.85 0.88 1"/>
+
+                                        <!-- 手先(把持の中心): 先端面から前方40mmの軸上 -->
+                                        <site name="gripper_tip"
+                                            pos="0.161 0 0"
+                                            size="0.01"/>
+
+                                        <!-- 指1 (指2,3は同じ構造を軸まわりに120°ずつ回転)
+                                             【q = 0 = CADの閉状態】 q が増えると開く(+方向)。
+                                             形状は「閉状態」で定義し、joint の pos が回転中心(ヒンジ)。
+                                             座標は指フレーム(x=軸方向 / y=半径方向 / 原点=軸先端面の中心):
+                                               ヒンジ pos = (-0.00799, 0.02386): 上板の固定ピン(CADの2状態から実測)
+                                               根元    = (0.017143, 0.031351) / 先端球の中心 = (0.054928, 0.023967)
+                                             開閉範囲 range: -0.05(閉じ側。q≒0.014で指先同士が接触して止まる)
+                                                              〜 1.45(最大に開く。軸から約72°) -->
+                                        <body name="finger1" pos="0.121 0 0" quat="1 0 0 0">
+                                            <joint name="joint_finger1"
+                                                type="hinge"
+                                                pos="-0.00799 0.02386 0"
+                                                axis="0 0 1"
+                                                range="-0.05 1.45"
+                                                limited="true"/>
+                                            <geom name="finger1_rubber"
+                                                type="cylinder"
+                                                fromto="0.017143 0.031351 0  0.054928 0.023967 0"
+                                                size="0.0215"
+                                                mass="0.05"
+                                                rgba="0.12 0.12 0.12 1"/>
+                                            <geom name="finger1_tip"
+                                                type="sphere"
+                                                pos="0.054928 0.023967 0"
+                                                size="0.0215"
+                                                mass="0.03"
+                                                rgba="0.12 0.12 0.12 1"/>
+                                        </body>
+                                        <!-- 指2 -->
+                                        <body name="finger2" pos="0.121 0 0" quat="0.5 0.866025 0 0">
+                                            <joint name="joint_finger2"
+                                                type="hinge"
+                                                pos="-0.00799 0.02386 0"
+                                                axis="0 0 1"
+                                                range="-0.05 1.45"
+                                                limited="true"/>
+                                            <geom name="finger2_rubber"
+                                                type="cylinder"
+                                                fromto="0.017143 0.031351 0  0.054928 0.023967 0"
+                                                size="0.0215"
+                                                mass="0.05"
+                                                rgba="0.12 0.12 0.12 1"/>
+                                            <geom name="finger2_tip"
+                                                type="sphere"
+                                                pos="0.054928 0.023967 0"
+                                                size="0.0215"
+                                                mass="0.03"
+                                                rgba="0.12 0.12 0.12 1"/>
+                                        </body>
+                                        <!-- 指3 -->
+                                        <body name="finger3" pos="0.121 0 0" quat="-0.5 0.866025 0 0">
+                                            <joint name="joint_finger3"
+                                                type="hinge"
+                                                pos="-0.00799 0.02386 0"
+                                                axis="0 0 1"
+                                                range="-0.05 1.45"
+                                                limited="true"/>
+                                            <geom name="finger3_rubber"
+                                                type="cylinder"
+                                                fromto="0.017143 0.031351 0  0.054928 0.023967 0"
+                                                size="0.0215"
+                                                mass="0.05"
+                                                rgba="0.12 0.12 0.12 1"/>
+                                            <geom name="finger3_tip"
+                                                type="sphere"
+                                                pos="0.054928 0.023967 0"
+                                                size="0.0215"
+                                                mass="0.03"
+                                                rgba="0.12 0.12 0.12 1"/>
+                                        </body>
+
+                                    </body>
+
+                                </body>
+                            </body>
+                        </body>
+                    </body>
+                </body>
+            </body>
+        </body>
+    </worldbody>
+
+
+
+    <!-- 指3本を1つのモーターで同期して動かす(実機のねじ+リンク機構に相当) -->
+    <equality>
+        <joint name="sync_finger2" joint1="joint_finger2" joint2="joint_finger1" polycoef="0 1 0 0 0" solref="0.01 1"/>
+        <joint name="sync_finger3" joint1="joint_finger3" joint2="joint_finger1" polycoef="0 1 0 0 0" solref="0.01 1"/>
+    </equality>
+    <!-- 指同士の接触は有効(デフォルト)。全閉(ctrl=0)で指先同士が接触して止まる。
+         接触を無効にしたい場合は、次の3行のコメントを外す:
+    <contact>
+        <exclude body1="finger1" body2="finger2"/>
+        <exclude body1="finger2" body2="finger3"/>
+        <exclude body1="finger1" body2="finger3"/>
+    </contact>
+    -->
+
+    <actuator>
+
+        <position name="motor1"
+                  joint="joint_shoulder_roll"
+                  kp="190.012"
+                  kv="30.241"
+                  ctrlrange="-3.14 3.14"
+                  ctrllimited="true"/>
+
+        <position name="motor2"
+                  joint="joint_shoulder_yaw"
+                  kp="191.178"
+                  kv="30.427"
+                  ctrlrange="-3.14 3.14"
+                  ctrllimited="true"/>
+
+        <position name="motor3"
+                  joint="joint_elbow_pitch"
+                  kp="80.148"
+                  kv="12.756"
+                  ctrlrange="-3.14 3.14"
+                  ctrllimited="true"/>
+
+        <position name="motor4"
+                  joint="joint_hand_roll"
+                  kp="19.226"
+                  kv="3.060"
+                  ctrlrange="-3.14 3.14"
+                  ctrllimited="true"/>
+
+        <position name="motor5"
+                  joint="joint_hand_pitch"
+                  kp="19.258"
+                  kv="3.065"
+                  ctrlrange="-3.14 3.14"
+                  ctrllimited="true"/>
+
+        <!-- Motor 6 : Hand Yaw -->
+        <position name="motor6"
+                  joint="joint_hand_yaw"
+                  kp="1.801"
+                  kv="0.287"
+                  ctrlrange="-3.14 3.14"
+                  ctrllimited="true"/>
+        <!-- Motor 7 : Gripper open/close (指1を駆動、指2,3は equality で同期)
+             ctrl = 指の開き角[rad]。0 = 全閉(CADの閉状態。指先同士が接触)、+で開く
+               0    : 全閉(指の開き角 軸から-11°)
+               0.92 : CADの開状態(軸から約42°)
+               1.45 : 最大に開く(軸から約72°) -->
+        <position name="motor7"
+                  joint="joint_finger1"
+                  kp="2.770"
+                  kv="0.0882"
+                  ctrlrange="0 1.45"
+                  ctrllimited="true"/>
+
+    </actuator>
+</mujoco>
