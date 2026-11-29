@@ -1,0 +1,1785 @@
+<mujoco model="SRL_6DOF_jamming_v6_taxel">
+    <asset>
+        <texture type="skybox" 
+        builtin="flat" 
+        rgb1="0.6 0.8 0.9" 
+        rgb2="0.6 0.8 0.9" 
+        width="512" 
+        height="512"/>
+    </asset>
+    <compiler angle="radian"/>
+
+    <!-- 【修正1】integrator="implicitfast" を追加。
+         位置サーボの kv(速度ダンピング)を安定に計算するための設定。
+         未指定(Euler)だと、慣性の小さいroll軸で数ステップ以内に発散する。 -->
+    <option timestep="0.002" integrator="implicitfast"/>
+
+
+    <worldbody>
+
+        <!-- ================================= -->
+        <!-- Base -->
+        <!-- ================================= -->
+
+        <body name="base" pos="0 0 0.85">
+
+            <!-- Base Plate -->
+            <geom name="base_plate"
+                type="box"
+                pos="-0.04 0 0"
+                size="0.04 0.18 0.25"
+                rgba="0.25 0.25 0.28 1"/>
+
+
+            <!-- ================================= -->
+            <!-- Motor 1 : Shoulder Roll (X-axis) -->
+            <!-- 【修正2】円柱の向きを関節軸に合わせた(motor1,3,4,5) -->
+            <!-- ================================= -->
+
+            <body name="motor1" pos="0.08 0 0">
+
+                <joint name="joint_shoulder_roll"
+                    type="hinge"
+                    axis="1 0 0"
+                    range="-3.14 3.14"
+                    limited="true"/>
+
+                <geom name="motor1_body"
+                    type="cylinder"
+                    size="0.05 0.03"
+                    quat="0.7071 0 0.7071 0"
+                    mass="0.85"
+                    rgba="0.9 0.2 0.2 1"/>
+
+
+                <!-- ================================= -->
+                <!-- Motor 2 : Shoulder Yaw (Z-axis) -->
+                <!-- ================================= -->
+
+                <body name="motor2" pos="0.06 0 0">
+
+                    <joint name="joint_shoulder_yaw"
+                        type="hinge"
+                        axis="0 0 1"
+                        range="-3.14 3.14"
+                        limited="true"/>
+
+                    <geom name="motor2_body"
+                        type="cylinder"
+                        size="0.05 0.03"
+                        mass="0.85"
+                        rgba="1 0.5 0.1 1"/>
+
+
+                    <!-- ================================= -->
+                    <!-- Link 1 : Motor2 - Motor3 -->
+                    <!-- ================================= -->
+
+                    <geom name="link1"
+                        type="cylinder"
+                        pos="0.15 0 0"
+                        size="0.02 0.15"
+                        quat="0.7071 0 0.7071 0"
+                        mass="0.07"
+                        rgba="0.8 0.65 0.3 1"/>
+
+
+                    <!-- ================================= -->
+                    <!-- Motor 3 : Elbow Pitch (Y-axis) -->
+                    <!-- ================================= -->
+
+                    <body name="motor3" pos="0.3 0 0">
+
+                        <joint name="joint_elbow_pitch"
+                            type="hinge"
+                            axis="0 1 0"
+                            range="-3.14 3.14"
+                            limited="true"/>
+
+                        <geom name="motor3_body"
+                            type="cylinder"
+                            size="0.04 0.035"
+                            quat="0.7071 0.7071 0 0"
+                            mass="0.75"
+                            rgba="1 0.85 0.1 1"/>
+
+
+                        <!-- ================================= -->
+                        <!-- Link 2 : Motor3 - Motor4 -->
+                        <!-- ================================= -->
+
+                        <geom name="link2"
+                            type="cylinder"
+                            pos="0.15 0 0"
+                            size="0.02 0.15"
+                            quat="0.7071 0 0.7071 0"
+                            mass="0.07"
+                            rgba="0.3 0.7 0.6 1"/>
+
+
+                        <!-- ================================= -->
+                        <!-- Motor 4 : Hand Roll (X-axis) -->
+                        <!-- ================================= -->
+
+                        <body name="motor4" pos="0.3 0 0">
+
+                            <joint name="joint_hand_roll"
+                                type="hinge"
+                                axis="1 0 0"
+                                range="-3.14 3.14"
+                                limited="true"/>
+
+                            <geom name="motor4_body"
+                                type="cylinder"
+                                size="0.025 0.025"
+                                quat="0.7071 0 0.7071 0"
+                                mass="0.35"
+                                rgba="0.2 0.8 0.3 1"/>
+
+
+                            <!-- ================================= -->
+                            <!-- Motor 5 : Hand Pitch (Y-axis) -->
+                            <!-- ================================= -->
+
+                            <body name="motor5" pos="0.05 0 0">
+
+                                <joint name="joint_hand_pitch"
+                                    type="hinge"
+                                    axis="0 1 0"
+                                    range="-3.14 3.14"
+                                    limited="true"/>
+
+                                <geom name="motor5_body"
+                                    type="cylinder"
+                                    size="0.025 0.025"
+                                    quat="0.7071 0.7071 0 0"
+                                    mass="0.35"
+                                    rgba="0.2 0.4 1 1"/>
+
+
+                                <!-- ================================= -->
+                                <!-- Link 3 : Motor5 - Motor6 -->
+                                <!-- 仮に300 mmとして設定 -->
+                                <!-- ================================= -->
+
+                                <geom name="link3"
+                                    type="cylinder"
+                                    pos="0.15 0 0"
+                                    size="0.02 0.15"
+                                    quat="0.7071 0 0.7071 0"
+                                    mass="0.07"
+                                    rgba="0.6 0.6 0.65 1"/>
+
+
+                                <!-- ================================= -->
+                                <!-- Motor 6 : Hand Yaw (Z-axis) -->
+                                <!-- ================================= -->
+
+                                <body name="motor6" pos="0.3 0 0">
+
+                                    <joint name="joint_hand_yaw"
+                                        type="hinge"
+                                        axis="0 0 1"
+                                        range="-3.14 3.14"
+                                        limited="true"/>
+
+                                    <geom name="motor6_body"
+                                        type="cylinder"
+                                        size="0.025 0.025"
+                                        mass="0.19"
+                                        rgba="0.9 0.3 0.8 1"/>
+
+
+                                    <!-- ================================= -->
+                                    <!-- Hand -->
+                                    <!-- ================================= -->
+
+                                    <body name="hand" pos="0.025 0 0">
+                                        <!-- ================================= -->
+                                        <!-- ジャミンググリッパー(中心軸 + 指3本)    -->
+                                        <!--   軸方向 = hand座標系の+X               -->
+                                        <!--   寸法はCAD(Gripper.stp / Gripper_1.stp)から取得 -->
+                                        <!-- ================================= -->
+
+                                        <!-- 中心軸 Φ50 (先端面は x=0.121) -->
+                                        <geom name="gripper_shaft"
+                                            type="cylinder"
+                                            fromto="0 0 0  0.121 0 0"
+                                            size="0.025"
+                                            mass="0.30"
+                                            rgba="0.85 0.85 0.88 1"/>
+
+                                        <!-- 手先(把持の中心): 先端面から前方40mmの軸上 -->
+                                        <site name="gripper_tip"
+                                            pos="0.161 0 0"
+                                            size="0.01"/>
+
+                                        <!-- 指1 (指2,3は同じ構造を軸まわりに120°ずつ回転)
+                                             【q = 0 = CADの閉状態】 q が増えると開く(+方向)。
+                                             形状は「閉状態」で定義し、joint の pos が回転中心(ヒンジ)。
+                                             座標は指フレーム(x=軸方向 / y=半径方向 / 原点=軸先端面の中心):
+                                               ヒンジ pos = (-0.00799, 0.02386): 上板の固定ピン(CADの2状態から実測)
+                                               根元    = (0.017143, 0.031351) / 先端球の中心 = (0.054928, 0.023967)
+                                             開閉範囲 range: -0.05(閉じ側。q≒0.014で指先同士が接触して止まる)
+                                                              〜 1.45(最大に開く。軸から約72°) -->
+                                        <body name="finger1" pos="0.121 0 0" quat="1 0 0 0">
+                                            <joint name="joint_finger1"
+                                                type="hinge"
+                                                pos="-0.00799 0.02386 0"
+                                                axis="0 0 1"
+                                                range="-0.05 1.45"
+                                                limited="true"/>
+
+                                            <!-- 剛体部(ホルダ・リンク・骨)の質量 -->
+                                            <inertial pos="0.017 0.031 0" mass="0.03" diaginertia="2e-5 2e-5 2e-5"/>
+
+                                            <!-- 内部の骨(中心の棒, 半径6.1mm)。パッドが沈み切った後の最終的な壁 -->
+                                            <geom name="finger1_bone" type="capsule"
+                                                fromto="0.021069 0.030584 0  0.062289 0.022528 0"
+                                                size="0.0061" mass="0.001" contype="16" conaffinity="1"
+                                                rgba="0.9 0.9 0.9 1"/>
+
+                                            <!-- ゴムの元の外形(表示専用。接触なし・質量ほぼ0) -->
+                                            <geom name="finger1_skin_cyl" type="cylinder"
+                                                fromto="0.017143 0.031351 0  0.054928 0.023967 0"
+                                                size="0.0215" mass="0.00001" contype="0" conaffinity="0"
+                                                rgba="0.12 0.12 0.12 0.18"/>
+                                            <geom name="finger1_skin_tip" type="sphere"
+                                                pos="0.054928 0.023967 0"
+                                                size="0.0215" mass="0.00001" contype="0" conaffinity="0"
+                                                rgba="0.12 0.12 0.12 0.18"/>
+                                            <body name="finger1_pad0" pos="0.022050 0.030392 -0.016500">
+                                                <joint name="finger1_pad0_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad0" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad1" pos="0.020839 0.024195 -0.015244">
+                                                <joint name="finger1_pad1_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad1" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad2" pos="0.019812 0.018941 -0.011667">
+                                                <joint name="finger1_pad2_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad2" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad3" pos="0.019126 0.015431 -0.006314">
+                                                <joint name="finger1_pad3_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad3" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad4" pos="0.018886 0.014198 0.000000">
+                                                <joint name="finger1_pad4_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad4" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad5" pos="0.019126 0.015431 0.006314">
+                                                <joint name="finger1_pad5_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad5" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad6" pos="0.019812 0.018941 0.011667">
+                                                <joint name="finger1_pad6_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad6" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad7" pos="0.020839 0.024195 0.015244">
+                                                <joint name="finger1_pad7_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad7" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad8" pos="0.022050 0.030392 0.016500">
+                                                <joint name="finger1_pad8_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad8" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad9" pos="0.029288 0.028978 -0.016500">
+                                                <joint name="finger1_pad9_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad9" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad10" pos="0.028077 0.022781 -0.015244">
+                                                <joint name="finger1_pad10_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad10" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad11" pos="0.027050 0.017527 -0.011667">
+                                                <joint name="finger1_pad11_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad11" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad12" pos="0.026364 0.014017 -0.006314">
+                                                <joint name="finger1_pad12_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad12" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad13" pos="0.026124 0.012784 0.000000">
+                                                <joint name="finger1_pad13_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad13" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad14" pos="0.026364 0.014017 0.006314">
+                                                <joint name="finger1_pad14_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad14" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad15" pos="0.027050 0.017527 0.011667">
+                                                <joint name="finger1_pad15_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad15" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad16" pos="0.028077 0.022781 0.015244">
+                                                <joint name="finger1_pad16_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad16" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad17" pos="0.029288 0.028978 0.016500">
+                                                <joint name="finger1_pad17_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad17" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad18" pos="0.036526 0.027563 -0.016500">
+                                                <joint name="finger1_pad18_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad18" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad19" pos="0.035315 0.021366 -0.015244">
+                                                <joint name="finger1_pad19_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad19" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad20" pos="0.034289 0.016112 -0.011667">
+                                                <joint name="finger1_pad20_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad20" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad21" pos="0.033603 0.012602 -0.006314">
+                                                <joint name="finger1_pad21_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad21" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad22" pos="0.033362 0.011369 0.000000">
+                                                <joint name="finger1_pad22_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad22" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad23" pos="0.033603 0.012602 0.006314">
+                                                <joint name="finger1_pad23_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad23" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad24" pos="0.034289 0.016112 0.011667">
+                                                <joint name="finger1_pad24_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad24" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad25" pos="0.035315 0.021366 0.015244">
+                                                <joint name="finger1_pad25_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad25" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad26" pos="0.036526 0.027563 0.016500">
+                                                <joint name="finger1_pad26_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad26" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad27" pos="0.043764 0.026149 -0.016500">
+                                                <joint name="finger1_pad27_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad27" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad28" pos="0.042553 0.019952 -0.015244">
+                                                <joint name="finger1_pad28_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad28" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad29" pos="0.041527 0.014698 -0.011667">
+                                                <joint name="finger1_pad29_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad29" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad30" pos="0.040841 0.011188 -0.006314">
+                                                <joint name="finger1_pad30_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad30" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad31" pos="0.040600 0.009955 0.000000">
+                                                <joint name="finger1_pad31_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad31" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad32" pos="0.040841 0.011188 0.006314">
+                                                <joint name="finger1_pad32_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad32" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad33" pos="0.041527 0.014698 0.011667">
+                                                <joint name="finger1_pad33_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad33" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad34" pos="0.042553 0.019952 0.015244">
+                                                <joint name="finger1_pad34_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad34" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad35" pos="0.043764 0.026149 0.016500">
+                                                <joint name="finger1_pad35_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad35" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad36" pos="0.051002 0.024734 -0.016500">
+                                                <joint name="finger1_pad36_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad36" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad37" pos="0.049791 0.018537 -0.015244">
+                                                <joint name="finger1_pad37_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad37" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad38" pos="0.048765 0.013284 -0.011667">
+                                                <joint name="finger1_pad38_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad38" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad39" pos="0.048079 0.009773 -0.006314">
+                                                <joint name="finger1_pad39_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad39" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad40" pos="0.047838 0.008540 0.000000">
+                                                <joint name="finger1_pad40_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad40" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad41" pos="0.048079 0.009773 0.006314">
+                                                <joint name="finger1_pad41_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad41" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad42" pos="0.048765 0.013284 0.011667">
+                                                <joint name="finger1_pad42_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad42" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad43" pos="0.049791 0.018537 0.015244">
+                                                <joint name="finger1_pad43_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad43" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad44" pos="0.051002 0.024734 0.016500">
+                                                <joint name="finger1_pad44_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad44" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad45" pos="0.071122 0.020802 0.000000">
+                                                <joint name="finger1_pad45_j" type="slide" axis="-0.981435 0.191794 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad45" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad46" pos="0.068952 0.021226 -0.008250">
+                                                <joint name="finger1_pad46_j" type="slide" axis="-0.849948 0.166098 0.500000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad46" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad47" pos="0.067833 0.015501 -0.005834">
+                                                <joint name="finger1_pad47_j" type="slide" axis="-0.782139 0.513088 0.353553"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad47" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad48" pos="0.067370 0.013130 0.000000">
+                                                <joint name="finger1_pad48_j" type="slide" axis="-0.754051 0.656816 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad48" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad49" pos="0.067833 0.015501 0.005834">
+                                                <joint name="finger1_pad49_j" type="slide" axis="-0.782139 0.513088 -0.353553"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad49" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad50" pos="0.068952 0.021226 0.008250">
+                                                <joint name="finger1_pad50_j" type="slide" axis="-0.849948 0.166098 -0.500000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad50" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad51" pos="0.063025 0.022385 -0.014289">
+                                                <joint name="finger1_pad51_j" type="slide" axis="-0.490718 0.095897 0.866025"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad51" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad52" pos="0.061655 0.015373 -0.012375">
+                                                <joint name="finger1_pad52_j" type="slide" axis="-0.407669 0.520871 0.750000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad52" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad53" pos="0.060651 0.010239 -0.007145">
+                                                <joint name="finger1_pad53_j" type="slide" axis="-0.346873 0.831973 0.433013"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad53" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad54" pos="0.060284 0.008361 0.000000">
+                                                <joint name="finger1_pad54_j" type="slide" axis="-0.324620 0.945845 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad54" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad55" pos="0.060651 0.010239 0.007145">
+                                                <joint name="finger1_pad55_j" type="slide" axis="-0.346873 0.831973 -0.433013"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad55" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad56" pos="0.061655 0.015373 0.012375">
+                                                <joint name="finger1_pad56_j" type="slide" axis="-0.407669 0.520871 -0.750000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad56" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger1_pad57" pos="0.063025 0.022385 0.014289">
+                                                <joint name="finger1_pad57_j" type="slide" axis="-0.490718 0.095897 -0.866025"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger1_pad57" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="2" conaffinity="13" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                        </body>
+                                        <!-- 指2 -->
+                                        <body name="finger2" pos="0.121 0 0" quat="0.5 0.866025 0 0">
+                                            <joint name="joint_finger2"
+                                                type="hinge"
+                                                pos="-0.00799 0.02386 0"
+                                                axis="0 0 1"
+                                                range="-0.05 1.45"
+                                                limited="true"/>
+
+                                            <!-- 剛体部(ホルダ・リンク・骨)の質量 -->
+                                            <inertial pos="0.017 0.031 0" mass="0.03" diaginertia="2e-5 2e-5 2e-5"/>
+
+                                            <!-- 内部の骨(中心の棒, 半径6.1mm)。パッドが沈み切った後の最終的な壁 -->
+                                            <geom name="finger2_bone" type="capsule"
+                                                fromto="0.021069 0.030584 0  0.062289 0.022528 0"
+                                                size="0.0061" mass="0.001" contype="16" conaffinity="1"
+                                                rgba="0.9 0.9 0.9 1"/>
+
+                                            <!-- ゴムの元の外形(表示専用。接触なし・質量ほぼ0) -->
+                                            <geom name="finger2_skin_cyl" type="cylinder"
+                                                fromto="0.017143 0.031351 0  0.054928 0.023967 0"
+                                                size="0.0215" mass="0.00001" contype="0" conaffinity="0"
+                                                rgba="0.12 0.12 0.12 0.18"/>
+                                            <geom name="finger2_skin_tip" type="sphere"
+                                                pos="0.054928 0.023967 0"
+                                                size="0.0215" mass="0.00001" contype="0" conaffinity="0"
+                                                rgba="0.12 0.12 0.12 0.18"/>
+                                            <body name="finger2_pad0" pos="0.022050 0.030392 -0.016500">
+                                                <joint name="finger2_pad0_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad0" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad1" pos="0.020839 0.024195 -0.015244">
+                                                <joint name="finger2_pad1_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad1" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad2" pos="0.019812 0.018941 -0.011667">
+                                                <joint name="finger2_pad2_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad2" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad3" pos="0.019126 0.015431 -0.006314">
+                                                <joint name="finger2_pad3_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad3" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad4" pos="0.018886 0.014198 0.000000">
+                                                <joint name="finger2_pad4_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad4" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad5" pos="0.019126 0.015431 0.006314">
+                                                <joint name="finger2_pad5_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad5" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad6" pos="0.019812 0.018941 0.011667">
+                                                <joint name="finger2_pad6_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad6" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad7" pos="0.020839 0.024195 0.015244">
+                                                <joint name="finger2_pad7_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad7" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad8" pos="0.022050 0.030392 0.016500">
+                                                <joint name="finger2_pad8_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad8" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad9" pos="0.029288 0.028978 -0.016500">
+                                                <joint name="finger2_pad9_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad9" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad10" pos="0.028077 0.022781 -0.015244">
+                                                <joint name="finger2_pad10_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad10" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad11" pos="0.027050 0.017527 -0.011667">
+                                                <joint name="finger2_pad11_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad11" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad12" pos="0.026364 0.014017 -0.006314">
+                                                <joint name="finger2_pad12_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad12" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad13" pos="0.026124 0.012784 0.000000">
+                                                <joint name="finger2_pad13_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad13" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad14" pos="0.026364 0.014017 0.006314">
+                                                <joint name="finger2_pad14_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad14" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad15" pos="0.027050 0.017527 0.011667">
+                                                <joint name="finger2_pad15_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad15" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad16" pos="0.028077 0.022781 0.015244">
+                                                <joint name="finger2_pad16_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad16" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad17" pos="0.029288 0.028978 0.016500">
+                                                <joint name="finger2_pad17_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad17" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad18" pos="0.036526 0.027563 -0.016500">
+                                                <joint name="finger2_pad18_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad18" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad19" pos="0.035315 0.021366 -0.015244">
+                                                <joint name="finger2_pad19_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad19" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad20" pos="0.034289 0.016112 -0.011667">
+                                                <joint name="finger2_pad20_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad20" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad21" pos="0.033603 0.012602 -0.006314">
+                                                <joint name="finger2_pad21_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad21" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad22" pos="0.033362 0.011369 0.000000">
+                                                <joint name="finger2_pad22_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad22" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad23" pos="0.033603 0.012602 0.006314">
+                                                <joint name="finger2_pad23_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad23" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad24" pos="0.034289 0.016112 0.011667">
+                                                <joint name="finger2_pad24_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad24" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad25" pos="0.035315 0.021366 0.015244">
+                                                <joint name="finger2_pad25_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad25" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad26" pos="0.036526 0.027563 0.016500">
+                                                <joint name="finger2_pad26_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad26" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad27" pos="0.043764 0.026149 -0.016500">
+                                                <joint name="finger2_pad27_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad27" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad28" pos="0.042553 0.019952 -0.015244">
+                                                <joint name="finger2_pad28_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad28" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad29" pos="0.041527 0.014698 -0.011667">
+                                                <joint name="finger2_pad29_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad29" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad30" pos="0.040841 0.011188 -0.006314">
+                                                <joint name="finger2_pad30_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad30" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad31" pos="0.040600 0.009955 0.000000">
+                                                <joint name="finger2_pad31_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad31" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad32" pos="0.040841 0.011188 0.006314">
+                                                <joint name="finger2_pad32_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad32" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad33" pos="0.041527 0.014698 0.011667">
+                                                <joint name="finger2_pad33_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad33" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad34" pos="0.042553 0.019952 0.015244">
+                                                <joint name="finger2_pad34_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad34" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad35" pos="0.043764 0.026149 0.016500">
+                                                <joint name="finger2_pad35_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad35" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad36" pos="0.051002 0.024734 -0.016500">
+                                                <joint name="finger2_pad36_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad36" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad37" pos="0.049791 0.018537 -0.015244">
+                                                <joint name="finger2_pad37_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad37" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad38" pos="0.048765 0.013284 -0.011667">
+                                                <joint name="finger2_pad38_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad38" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad39" pos="0.048079 0.009773 -0.006314">
+                                                <joint name="finger2_pad39_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad39" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad40" pos="0.047838 0.008540 0.000000">
+                                                <joint name="finger2_pad40_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad40" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad41" pos="0.048079 0.009773 0.006314">
+                                                <joint name="finger2_pad41_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad41" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad42" pos="0.048765 0.013284 0.011667">
+                                                <joint name="finger2_pad42_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad42" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad43" pos="0.049791 0.018537 0.015244">
+                                                <joint name="finger2_pad43_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad43" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad44" pos="0.051002 0.024734 0.016500">
+                                                <joint name="finger2_pad44_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad44" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad45" pos="0.071122 0.020802 0.000000">
+                                                <joint name="finger2_pad45_j" type="slide" axis="-0.981435 0.191794 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad45" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad46" pos="0.068952 0.021226 -0.008250">
+                                                <joint name="finger2_pad46_j" type="slide" axis="-0.849948 0.166098 0.500000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad46" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad47" pos="0.067833 0.015501 -0.005834">
+                                                <joint name="finger2_pad47_j" type="slide" axis="-0.782139 0.513088 0.353553"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad47" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad48" pos="0.067370 0.013130 0.000000">
+                                                <joint name="finger2_pad48_j" type="slide" axis="-0.754051 0.656816 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad48" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad49" pos="0.067833 0.015501 0.005834">
+                                                <joint name="finger2_pad49_j" type="slide" axis="-0.782139 0.513088 -0.353553"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad49" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad50" pos="0.068952 0.021226 0.008250">
+                                                <joint name="finger2_pad50_j" type="slide" axis="-0.849948 0.166098 -0.500000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad50" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad51" pos="0.063025 0.022385 -0.014289">
+                                                <joint name="finger2_pad51_j" type="slide" axis="-0.490718 0.095897 0.866025"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad51" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad52" pos="0.061655 0.015373 -0.012375">
+                                                <joint name="finger2_pad52_j" type="slide" axis="-0.407669 0.520871 0.750000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad52" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad53" pos="0.060651 0.010239 -0.007145">
+                                                <joint name="finger2_pad53_j" type="slide" axis="-0.346873 0.831973 0.433013"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad53" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad54" pos="0.060284 0.008361 0.000000">
+                                                <joint name="finger2_pad54_j" type="slide" axis="-0.324620 0.945845 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad54" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad55" pos="0.060651 0.010239 0.007145">
+                                                <joint name="finger2_pad55_j" type="slide" axis="-0.346873 0.831973 -0.433013"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad55" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad56" pos="0.061655 0.015373 0.012375">
+                                                <joint name="finger2_pad56_j" type="slide" axis="-0.407669 0.520871 -0.750000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad56" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger2_pad57" pos="0.063025 0.022385 0.014289">
+                                                <joint name="finger2_pad57_j" type="slide" axis="-0.490718 0.095897 -0.866025"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger2_pad57" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="4" conaffinity="11" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                        </body>
+                                        <!-- 指3 -->
+                                        <body name="finger3" pos="0.121 0 0" quat="-0.5 0.866025 0 0">
+                                            <joint name="joint_finger3"
+                                                type="hinge"
+                                                pos="-0.00799 0.02386 0"
+                                                axis="0 0 1"
+                                                range="-0.05 1.45"
+                                                limited="true"/>
+
+                                            <!-- 剛体部(ホルダ・リンク・骨)の質量 -->
+                                            <inertial pos="0.017 0.031 0" mass="0.03" diaginertia="2e-5 2e-5 2e-5"/>
+
+                                            <!-- 内部の骨(中心の棒, 半径6.1mm)。パッドが沈み切った後の最終的な壁 -->
+                                            <geom name="finger3_bone" type="capsule"
+                                                fromto="0.021069 0.030584 0  0.062289 0.022528 0"
+                                                size="0.0061" mass="0.001" contype="16" conaffinity="1"
+                                                rgba="0.9 0.9 0.9 1"/>
+
+                                            <!-- ゴムの元の外形(表示専用。接触なし・質量ほぼ0) -->
+                                            <geom name="finger3_skin_cyl" type="cylinder"
+                                                fromto="0.017143 0.031351 0  0.054928 0.023967 0"
+                                                size="0.0215" mass="0.00001" contype="0" conaffinity="0"
+                                                rgba="0.12 0.12 0.12 0.18"/>
+                                            <geom name="finger3_skin_tip" type="sphere"
+                                                pos="0.054928 0.023967 0"
+                                                size="0.0215" mass="0.00001" contype="0" conaffinity="0"
+                                                rgba="0.12 0.12 0.12 0.18"/>
+                                            <body name="finger3_pad0" pos="0.022050 0.030392 -0.016500">
+                                                <joint name="finger3_pad0_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad0" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad1" pos="0.020839 0.024195 -0.015244">
+                                                <joint name="finger3_pad1_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad1" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad2" pos="0.019812 0.018941 -0.011667">
+                                                <joint name="finger3_pad2_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad2" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad3" pos="0.019126 0.015431 -0.006314">
+                                                <joint name="finger3_pad3_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad3" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad4" pos="0.018886 0.014198 0.000000">
+                                                <joint name="finger3_pad4_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad4" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad5" pos="0.019126 0.015431 0.006314">
+                                                <joint name="finger3_pad5_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad5" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad6" pos="0.019812 0.018941 0.011667">
+                                                <joint name="finger3_pad6_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad6" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad7" pos="0.020839 0.024195 0.015244">
+                                                <joint name="finger3_pad7_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad7" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad8" pos="0.022050 0.030392 0.016500">
+                                                <joint name="finger3_pad8_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad8" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad9" pos="0.029288 0.028978 -0.016500">
+                                                <joint name="finger3_pad9_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad9" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad10" pos="0.028077 0.022781 -0.015244">
+                                                <joint name="finger3_pad10_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad10" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad11" pos="0.027050 0.017527 -0.011667">
+                                                <joint name="finger3_pad11_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad11" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad12" pos="0.026364 0.014017 -0.006314">
+                                                <joint name="finger3_pad12_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad12" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad13" pos="0.026124 0.012784 0.000000">
+                                                <joint name="finger3_pad13_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad13" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad14" pos="0.026364 0.014017 0.006314">
+                                                <joint name="finger3_pad14_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad14" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad15" pos="0.027050 0.017527 0.011667">
+                                                <joint name="finger3_pad15_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad15" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad16" pos="0.028077 0.022781 0.015244">
+                                                <joint name="finger3_pad16_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad16" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad17" pos="0.029288 0.028978 0.016500">
+                                                <joint name="finger3_pad17_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad17" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad18" pos="0.036526 0.027563 -0.016500">
+                                                <joint name="finger3_pad18_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad18" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad19" pos="0.035315 0.021366 -0.015244">
+                                                <joint name="finger3_pad19_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad19" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad20" pos="0.034289 0.016112 -0.011667">
+                                                <joint name="finger3_pad20_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad20" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad21" pos="0.033603 0.012602 -0.006314">
+                                                <joint name="finger3_pad21_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad21" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad22" pos="0.033362 0.011369 0.000000">
+                                                <joint name="finger3_pad22_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad22" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad23" pos="0.033603 0.012602 0.006314">
+                                                <joint name="finger3_pad23_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad23" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad24" pos="0.034289 0.016112 0.011667">
+                                                <joint name="finger3_pad24_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad24" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad25" pos="0.035315 0.021366 0.015244">
+                                                <joint name="finger3_pad25_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad25" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad26" pos="0.036526 0.027563 0.016500">
+                                                <joint name="finger3_pad26_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad26" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad27" pos="0.043764 0.026149 -0.016500">
+                                                <joint name="finger3_pad27_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad27" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad28" pos="0.042553 0.019952 -0.015244">
+                                                <joint name="finger3_pad28_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad28" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad29" pos="0.041527 0.014698 -0.011667">
+                                                <joint name="finger3_pad29_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad29" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad30" pos="0.040841 0.011188 -0.006314">
+                                                <joint name="finger3_pad30_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad30" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad31" pos="0.040600 0.009955 0.000000">
+                                                <joint name="finger3_pad31_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad31" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad32" pos="0.040841 0.011188 0.006314">
+                                                <joint name="finger3_pad32_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad32" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad33" pos="0.041527 0.014698 0.011667">
+                                                <joint name="finger3_pad33_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad33" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad34" pos="0.042553 0.019952 0.015244">
+                                                <joint name="finger3_pad34_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad34" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad35" pos="0.043764 0.026149 0.016500">
+                                                <joint name="finger3_pad35_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad35" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad36" pos="0.051002 0.024734 -0.016500">
+                                                <joint name="finger3_pad36_j" type="slide" axis="0.000000 0.000000 1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad36" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad37" pos="0.049791 0.018537 -0.015244">
+                                                <joint name="finger3_pad37_j" type="slide" axis="0.073396 0.375579 0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad37" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad38" pos="0.048765 0.013284 -0.011667">
+                                                <joint name="finger3_pad38_j" type="slide" axis="0.135619 0.693980 0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad38" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad39" pos="0.048079 0.009773 -0.006314">
+                                                <joint name="finger3_pad39_j" type="slide" axis="0.177194 0.906728 0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad39" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad40" pos="0.047838 0.008540 0.000000">
+                                                <joint name="finger3_pad40_j" type="slide" axis="0.191794 0.981435 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad40" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad41" pos="0.048079 0.009773 0.006314">
+                                                <joint name="finger3_pad41_j" type="slide" axis="0.177194 0.906728 -0.382683"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad41" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad42" pos="0.048765 0.013284 0.011667">
+                                                <joint name="finger3_pad42_j" type="slide" axis="0.135619 0.693980 -0.707107"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad42" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad43" pos="0.049791 0.018537 0.015244">
+                                                <joint name="finger3_pad43_j" type="slide" axis="0.073396 0.375579 -0.923880"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad43" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad44" pos="0.051002 0.024734 0.016500">
+                                                <joint name="finger3_pad44_j" type="slide" axis="0.000000 0.000000 -1.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad44" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad45" pos="0.071122 0.020802 0.000000">
+                                                <joint name="finger3_pad45_j" type="slide" axis="-0.981435 0.191794 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad45" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad46" pos="0.068952 0.021226 -0.008250">
+                                                <joint name="finger3_pad46_j" type="slide" axis="-0.849948 0.166098 0.500000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad46" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad47" pos="0.067833 0.015501 -0.005834">
+                                                <joint name="finger3_pad47_j" type="slide" axis="-0.782139 0.513088 0.353553"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad47" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad48" pos="0.067370 0.013130 0.000000">
+                                                <joint name="finger3_pad48_j" type="slide" axis="-0.754051 0.656816 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad48" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad49" pos="0.067833 0.015501 0.005834">
+                                                <joint name="finger3_pad49_j" type="slide" axis="-0.782139 0.513088 -0.353553"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad49" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad50" pos="0.068952 0.021226 0.008250">
+                                                <joint name="finger3_pad50_j" type="slide" axis="-0.849948 0.166098 -0.500000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad50" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad51" pos="0.063025 0.022385 -0.014289">
+                                                <joint name="finger3_pad51_j" type="slide" axis="-0.490718 0.095897 0.866025"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad51" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad52" pos="0.061655 0.015373 -0.012375">
+                                                <joint name="finger3_pad52_j" type="slide" axis="-0.407669 0.520871 0.750000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad52" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad53" pos="0.060651 0.010239 -0.007145">
+                                                <joint name="finger3_pad53_j" type="slide" axis="-0.346873 0.831973 0.433013"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad53" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad54" pos="0.060284 0.008361 0.000000">
+                                                <joint name="finger3_pad54_j" type="slide" axis="-0.324620 0.945845 -0.000000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad54" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad55" pos="0.060651 0.010239 0.007145">
+                                                <joint name="finger3_pad55_j" type="slide" axis="-0.346873 0.831973 -0.433013"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad55" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad56" pos="0.061655 0.015373 0.012375">
+                                                <joint name="finger3_pad56_j" type="slide" axis="-0.407669 0.520871 -0.750000"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad56" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                            <body name="finger3_pad57" pos="0.063025 0.022385 0.014289">
+                                                <joint name="finger3_pad57_j" type="slide" axis="-0.490718 0.095897 -0.866025"
+                                                    range="0 0.014" limited="true"
+                                                    stiffness="300.0" damping="1.5" armature="0.002"/>
+                                                <geom name="finger3_pad57" type="sphere" size="0.005" mass="0.000862"
+                                                    contype="8" conaffinity="7" friction="1.2 0.005 0.0001"
+                                                    rgba="0.12 0.12 0.12 1"/>
+                                            </body>
+                                        </body>
+
+                                    </body>
+
+                                </body>
+                            </body>
+                        </body>
+                    </body>
+                </body>
+            </body>
+        </body>
+    </worldbody>
+
+
+
+    <!-- 指3本を1つのモーターで同期して動かす(実機のねじ+リンク機構に相当) -->
+    <equality>
+        <joint name="sync_finger2" joint1="joint_finger2" joint2="joint_finger1" polycoef="0 1 0 0 0" solref="0.01 1"/>
+        <joint name="sync_finger3" joint1="joint_finger3" joint2="joint_finger1" polycoef="0 1 0 0 0" solref="0.01 1"/>
+    </equality>
+    <!-- 指同士の接触は有効(デフォルト)。全閉(ctrl=0)で指先同士が接触して止まる。
+         接触を無効にしたい場合は、次の3行のコメントを外す:
+    <contact>
+        <exclude body1="finger1" body2="finger2"/>
+        <exclude body1="finger2" body2="finger3"/>
+        <exclude body1="finger1" body2="finger3"/>
+    </contact>
+    -->
+
+    <actuator>
+
+        <position name="motor1"
+                  joint="joint_shoulder_roll"
+                  kp="190.012"
+                  kv="30.241"
+                  ctrlrange="-3.14 3.14"
+                  ctrllimited="true"/>
+
+        <position name="motor2"
+                  joint="joint_shoulder_yaw"
+                  kp="191.178"
+                  kv="30.427"
+                  ctrlrange="-3.14 3.14"
+                  ctrllimited="true"/>
+
+        <position name="motor3"
+                  joint="joint_elbow_pitch"
+                  kp="80.148"
+                  kv="12.756"
+                  ctrlrange="-3.14 3.14"
+                  ctrllimited="true"/>
+
+        <position name="motor4"
+                  joint="joint_hand_roll"
+                  kp="19.226"
+                  kv="3.060"
+                  ctrlrange="-3.14 3.14"
+                  ctrllimited="true"/>
+
+        <position name="motor5"
+                  joint="joint_hand_pitch"
+                  kp="19.258"
+                  kv="3.065"
+                  ctrlrange="-3.14 3.14"
+                  ctrllimited="true"/>
+
+        <!-- Motor 6 : Hand Yaw -->
+        <position name="motor6"
+                  joint="joint_hand_yaw"
+                  kp="1.801"
+                  kv="0.287"
+                  ctrlrange="-3.14 3.14"
+                  ctrllimited="true"/>
+        <!-- Motor 7 : Gripper open/close (指1を駆動、指2,3は equality で同期)
+             ctrl = 指の開き角[rad]。0 = 全閉(CADの閉状態。指先同士が接触)、+で開く
+               0    : 全閉(指の開き角 軸から-11°)
+               0.92 : CADの開状態(軸から約42°)
+               1.45 : 最大に開く(軸から約72°) -->
+        <position name="motor7"
+                  joint="joint_finger1"
+                  kp="2.770"
+                  kv="0.0882"
+                  ctrlrange="0 1.45"
+                  ctrllimited="true"/>
+
+    </actuator>
+</mujoco>
