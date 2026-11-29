@@ -5,7 +5,7 @@ import mujoco
 import mujoco.viewer
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-MODEL_PATH = PROJECT_DIR / "models" / "SRL_v4.xml"
+MODEL_PATH = PROJECT_DIR / "models" / "SRL_v5.xml"
 
 # 重力補償の ON/OFF
 #   True : 重力を打ち消すので、目標角度どおりの姿勢で止まる
