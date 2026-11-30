@@ -2,8 +2,10 @@
 SRL_v4.xml の剛体の指(円筒+球)を、弾性変形するゴム指(MuJoCoの flexcomp)に置き換えて
 SRL_v5.xml を作るスクリプト。 numpy だけで動く。
 
-使い方:  python generate_soft_finger.py
-  → models/SRL_v4.xml を読み、models/SRL_v5.xml を書き出す。
+使い方:
+  python generate_soft_finger.py          → models/SRL_v4.xml を読み、models/SRL_v5.xml を書き出す
+  python generate_soft_finger.py --light  → 軽量版(メッシュを粗くし、固定する層を増やす)を
+                                            models/SRL_v5_light.xml に書き出す
   下の「設定」を変えて再実行すれば、柔らかさやメッシュの細かさを変えられる。
 """
 import re
@@ -31,6 +33,11 @@ N_CROSS     = 3             # 断面の格子数 (3 → 8角形+中心の9点, 5
 N_CYL       = 4             # 円筒部の層の数
 TIP_ANGLES  = (30, 60, 78)  # 先端の半球部の層の角度[度]
 RHO_SCALE   = 1.03          # 断面頂点の半径 = 指の半径 × この値(多角形の面積不足を補う)
+PIN_LAYERS  = 1             # 根元から何層を指ホルダに固定するか(増やすと軽くなる。実機ではホルダが根元を覆う)
+
+# --- ソルバ設定(計算を軽くする) -----------------------------------
+SOLVER_TOLERANCE  = "1e-6"  # 既定 1e-8。柔軟体のモデルでは 1e-6 で十分なことが多い
+SOLVER_ITERATIONS = "50"    # 既定 100
 
 # --- 指の寸法(CADから) -------------------------------------------
 R_FINGER = 0.0215
@@ -105,34 +112,49 @@ def finger_block(i, quat, point_str, elem_str, pin_str):
                                                 point="{point_str}"
                                                 element="{elem_str}">
                                                 <edge equality="true" solref="{EDGE_SOLREF}" solimp="{EDGE_SOLIMP}"/>
-                                                <contact selfcollide="none" internal="false" friction="{FRICTION}"/>
+                                                <contact selfcollide="none" friction="{FRICTION}"/>
                                                 <pin id="{pin_str}"/>
                                             </flexcomp>
                                         </body>'''
 
 
 def main():
-    project_dir = Path(__file__).resolve().parent.parent
-    src_path = Path(sys.argv[1]) if len(sys.argv) > 1 else project_dir / "models" / "SRL_v4.xml"
-    dst_path = Path(sys.argv[2]) if len(sys.argv) > 2 else project_dir / "models" / "SRL_v5.xml"
+    global N_CYL, TIP_ANGLES, PIN_LAYERS
+    light = "--light" in sys.argv
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if light:
+        N_CYL, TIP_ANGLES, PIN_LAYERS = 3, (45, 75), 2
 
-    pts, tets, n_pin = build_mesh()
+    project_dir = Path(__file__).resolve().parent.parent
+    default_dst = "SRL_v5_light.xml" if light else "SRL_v5.xml"
+    src_path = Path(args[0]) if len(args) > 0 else project_dir / "models" / "SRL_v4.xml"
+    dst_path = Path(args[1]) if len(args) > 1 else project_dir / "models" / default_dst
+
+    pts, tets, n_layer_pts = build_mesh()
+    n_pin = n_layer_pts * PIN_LAYERS
     point_str = " ".join(f"{v:.6f}" for v in pts.reshape(-1))
     elem_str = " ".join(str(int(v)) for v in tets.reshape(-1))
     pin_str = " ".join(str(i) for i in range(n_pin))
 
-    s = src_path.read_text()
+    s = src_path.read_text(encoding="utf-8")
     for i, quat in ((1, "1 0 0 0"), (2, "0.5 0.866025 0 0"), (3, "-0.5 0.866025 0 0")):
         pat = re.compile(r'<body name="finger%d".*?</body>' % i, re.S)
         if not pat.search(s):
             raise ValueError(f"finger{i} body not found in {src_path}")
         s = pat.sub(lambda m: finger_block(i, quat, point_str, elem_str, pin_str), s, count=1)
 
-    s = s.replace('<mujoco model="SRL_6DOF_jamming_v4">', '<mujoco model="SRL_6DOF_jamming_v5">')
-    dst_path.write_text(s)
+    opt_old = '<option timestep="0.002" integrator="implicitfast"/>'
+    if opt_old not in s:
+        raise ValueError("<option> の行が見つかりません: " + opt_old)
+    s = s.replace(opt_old, f'<option timestep="0.002" integrator="implicitfast" '
+                           f'tolerance="{SOLVER_TOLERANCE}" iterations="{SOLVER_ITERATIONS}"/>')
+    model_name = "SRL_6DOF_jamming_v5_light" if light else "SRL_6DOF_jamming_v5"
+    s = s.replace('<mujoco model="SRL_6DOF_jamming_v4">', f'<mujoco model="{model_name}">')
+    dst_path.write_text(s, encoding="utf-8")
 
     print("written:", dst_path)
-    print(f"1本あたり 頂点 {len(pts)} / 四面体 {len(tets)} / 固定(pin)する頂点 {n_pin}")
+    print(f"1本あたり 頂点 {len(pts)} / 四面体 {len(tets)} / 固定(pin)する頂点 {n_pin}"
+          f"(自由な頂点 {len(pts) - n_pin} → 自由度 {3 * (len(pts) - n_pin)})")
 
 
 if __name__ == "__main__":
