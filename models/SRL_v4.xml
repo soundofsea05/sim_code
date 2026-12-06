@@ -77,8 +77,8 @@
 
                     <geom name="link1"
                         type="cylinder"
-                        pos="0.15 0 0"
-                        size="0.02 0.15"
+                        pos="0.1 0 0"
+                        size="0.02 0.1"
                         quat="0.7071 0 0.7071 0"
                         mass="0.07"
                         rgba="0.8 0.65 0.3 1"/>
@@ -88,7 +88,7 @@
                     <!-- Motor 3 : Elbow Pitch (Y-axis) -->
                     <!-- ================================= -->
 
-                    <body name="motor3" pos="0.3 0 0">
+                    <body name="motor3" pos="0.2 0 0">
 
                         <joint name="joint_elbow_pitch"
                             type="hinge"
@@ -110,8 +110,8 @@
 
                         <geom name="link2"
                             type="cylinder"
-                            pos="0.15 0 0"
-                            size="0.02 0.15"
+                            pos="0.1 0 0"
+                            size="0.02 0.1"
                             quat="0.7071 0 0.7071 0"
                             mass="0.07"
                             rgba="0.3 0.7 0.6 1"/>
@@ -121,7 +121,7 @@
                         <!-- Motor 4 : Hand Roll (X-axis) -->
                         <!-- ================================= -->
 
-                        <body name="motor4" pos="0.3 0 0">
+                        <body name="motor4" pos="0.2 0 0">
 
                             <joint name="joint_hand_roll"
                                 type="hinge"
@@ -164,8 +164,8 @@
 
                                 <geom name="link3"
                                     type="cylinder"
-                                    pos="0.15 0 0"
-                                    size="0.02 0.15"
+                                    pos="0.1 0 0"
+                                    size="0.02 0.1"
                                     quat="0.7071 0 0.7071 0"
                                     mass="0.07"
                                     rgba="0.6 0.6 0.65 1"/>
@@ -175,7 +175,7 @@
                                 <!-- Motor 6 : Hand Yaw (Z-axis) -->
                                 <!-- ================================= -->
 
-                                <body name="motor6" pos="0.3 0 0">
+                                <body name="motor6" pos="0.2 0 0">
 
                                     <joint name="joint_hand_yaw"
                                         type="hinge"

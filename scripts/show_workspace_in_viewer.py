@@ -12,7 +12,8 @@ import mujoco
 import mujoco.viewer
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-MODEL_NAME = "SRL_v6.xml"          # 表示するモデル(点は手先の位置なので、どのモデルでもよい)
+MODEL_NAME = "SRL_v4.xml"          # 表示するモデル(点は手先の位置なので、どのモデルでもよい)
+GRAVITY_COMPENSATION = True        # 重力補償ON
 NPZ_PATH = PROJECT_DIR / "workspace.npz"
 MAX_POINTS = 3000                  # 表示する点の数(多いと重くなる)
 POINT_RADIUS = 0.008               # 点の大きさ [m]
