@@ -11,7 +11,7 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 #   SRL_v4.xml : 剛体の指
 #   SRL_v5.xml / SRL_v5_light.xml : 弾性体(flex)のゴム指
 #   SRL_v6.xml : 骨 + ばね付きパッドのゴム指(接地面を再現)
-MODEL_NAME = "SRL_v6.xml"
+MODEL_NAME = "SRL_v4.1.xml"
 MODEL_PATH = PROJECT_DIR / "models" / MODEL_NAME
 
 # 重力補償の ON/OFF

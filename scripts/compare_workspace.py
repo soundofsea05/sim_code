@@ -27,7 +27,9 @@ MODELS = [
     ("5自由度 (v4.1)", "SRL_v4.1.xml"),
     ("4自由度 (v4.2)", "SRL_v4.2.xml"),
 ]
-N_SAMPLES = 400_000        # モデルごとのサンプル数(多いほど安定。1モデルあたり 1〜数分)
+TARGET_VALID = 300_000     # モデルごとに集める「干渉のない姿勢」の数(これに達するまでサンプリングを続ける)
+                           #   → 干渉で除かれる割合がモデルごとに違っても、評価に使うサンプル数がそろう
+MAX_RAW = 2_000_000        # サンプリング回数の上限(干渉が多すぎて目標に届かないときの打ち切り)
 CHECK_COLLISION = True
 SEED = 0
 
@@ -60,6 +62,79 @@ plt.rcParams["axes.unicode_minus"] = False
 
 DIRS26 = np.array([(i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1) if (i, j, k) != (0, 0, 0)], float)
 DIRS26 /= np.linalg.norm(DIRS26, axis=1, keepdims=True)
+
+
+
+# =====================================
+# サンプリング(MuJoCo)  ※ visualize_workspace.py の版に依存しないよう、このファイル内に持つ
+# =====================================
+def sample_workspace(model_path, target_valid, max_raw, check_collision, seed):
+    """関節をランダムに動かして、手先の位置 T(N,3) と、手先の軸の向き A(N,3) を返す。
+    干渉のない姿勢が target_valid 個たまるまで続ける(上限 max_raw 回)。"""
+    import mujoco
+
+    model = mujoco.MjModel.from_xml_path(str(model_path))
+    data = mujoco.MjData(model)
+
+    # 腕の関節は、モデルから自動で拾う(joint_ で始まり、finger を含まない回転関節)
+    jids = []
+    for j in range(model.njnt):
+        nm = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, j) or ""
+        if (model.jnt_type[j] == mujoco.mjtJoint.mjJNT_HINGE and nm.startswith("joint_") and "finger" not in nm):
+            jids.append(j)
+    names = [mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, j) for j in jids]
+    print(f"\n[{Path(model_path).name}] 腕の関節 ({len(jids)}自由度): {names}")
+    if not jids:
+        raise ValueError("腕の関節が見つかりません(joint_ で始まる回転関節がありません)")
+
+    qadr = [model.jnt_qposadr[j] for j in jids]
+    lo = np.array([model.jnt_range[j][0] for j in jids])
+    hi = np.array([model.jnt_range[j][1] for j in jids])
+    sid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "gripper_tip")
+    if sid < 0:
+        raise ValueError("サイト gripper_tip が見つかりません")
+
+    # 指同士の接触は無視する(全閉の姿勢では指先が触れ合うため)
+    finger_geoms = set()
+    for g in range(model.ngeom):
+        nm = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, g) or ""
+        if nm.startswith("finger"):
+            finger_geoms.add(g)
+
+    rng = np.random.default_rng(seed)
+    T, A = [], []
+    raw = 0
+    while len(T) < target_valid and raw < max_raw:
+        raw += 1
+        data.qpos[:] = model.qpos0
+        data.qpos[qadr] = rng.uniform(lo, hi)
+
+        if check_collision:
+            mujoco.mj_fwdPosition(model, data)             # 位置の計算 + 干渉判定
+            bad = False
+            for k in range(data.ncon):
+                c = data.contact[k]
+                if c.geom[0] in finger_geoms and c.geom[1] in finger_geoms:
+                    continue
+                bad = True
+                break
+            if bad:
+                continue
+        else:
+            mujoco.mj_kinematics(model, data)
+
+        T.append(data.site_xpos[sid].copy())
+        A.append(data.site_xmat[sid].reshape(3, 3)[:, 0].copy())     # サイトのx軸 = グリッパーの軸
+
+        if raw % 100_000 == 0:
+            print(f"   ... {raw} 回試行 / 干渉なし {len(T)} 個 ({len(T) / raw * 100:.1f}%)")
+
+    print(f"   試行 {raw} 回 → 干渉なし {len(T)} 個 ({len(T) / max(raw, 1) * 100:.1f}%)")
+    if len(T) < target_valid:
+        print(f"   ※ 目標の {target_valid} 個に届きませんでした(試行回数の上限 MAX_RAW に達した)")
+    if len(T) == 0:
+        raise RuntimeError("干渉のない姿勢が1つも見つかりません。CHECK_COLLISION=False を試してください")
+    return np.array(T), np.array(A)
 
 
 # =====================================
@@ -175,12 +250,17 @@ def make_comparison(results, out_png):
 
 
 def main():
-    from visualize_workspace import sample_workspace      # 同じフォルダの visualize_workspace.py を使う
     results = []
     for label, name in MODELS:
-        T, A = sample_workspace(PROJECT_DIR / "models" / name, N_SAMPLES, CHECK_COLLISION, SEED)
+        path = PROJECT_DIR / "models" / name
+        if not path.exists():
+            raise FileNotFoundError(f"{path} がありません。models フォルダに置いてください")
+        T, A = sample_workspace(path, TARGET_VALID, MAX_RAW, CHECK_COLLISION, SEED)
         results.append((label, analyze(T, A), T, A))
     print_table(results)
+    for label, a, _, _ in results:
+        if a["n_vox"] < 100:
+            print(f"※ {label}: 評価できたマス目が {a['n_vox']} 個と少ないです。TARGET_VALID を増やすか、K_PER_VOXEL を減らしてください")
     make_comparison(results, OUT_PNG)
     plt.show()
 
