@@ -18,9 +18,6 @@
 
 
     <worldbody>
-        <!-- 太陽光のような平行光 -->
-        <light directional="true" pos="0 0 3" dir="0 0 -1" diffuse="0.8 0.8 0.8"/>
-        
         <!-- 関節は等間隔: 最初の関節 x=0.08, 最後の関節 x=0.79, 間隔 0.1775 m -->
         <body name="base" pos="0 0 0.85">
 
