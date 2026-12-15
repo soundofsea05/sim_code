@@ -316,29 +316,29 @@
 
         <position name="motor1"
                   joint="joint_shoulder_roll"
-                  kp="190.012"
-                  kv="30.241"
+                  kp="90.895"
+                  kv="14.466"
                   ctrlrange="-3.14 3.14"
                   ctrllimited="true"/>
 
         <position name="motor2"
                   joint="joint_shoulder_yaw"
-                  kp="191.178"
-                  kv="30.427"
+                  kp="94.729"
+                  kv="15.077"
                   ctrlrange="-3.14 3.14"
                   ctrllimited="true"/>
 
         <position name="motor3"
                   joint="joint_elbow_pitch"
-                  kp="80.148"
-                  kv="12.756"
+                  kp="42.580"
+                  kv="6.777"
                   ctrlrange="-3.14 3.14"
                   ctrllimited="true"/>
 
         <position name="motor4"
                   joint="joint_hand_roll"
-                  kp="19.226"
-                  kv="3.060"
+                  kp="11.067"
+                  kv="1.761"
                   ctrlrange="-3.14 3.14"
                   ctrllimited="true"/>
 
