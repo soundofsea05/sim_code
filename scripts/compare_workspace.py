@@ -8,8 +8,9 @@
 
 使い方:  python compare_workspace.py
   → compare_workspace.png (図) をプロジェクトのフォルダに書き出し、結果の表を表示する
-  ※ 6自由度の v4 は、関節の間隔が等間隔でない。同じ条件(等間隔)で比べたいときは、
-     generate_arm_variants.py --with-6dof で SRL_v4_equal6.xml を作り、MODELS の最初を差し替える
+  ※ 6自由度の v4 は関節の間隔が等間隔でないので、2列目に「等間隔の6自由度」(SRL_v4_equal6.xml)を並べる。
+     自由度の違いだけを見るときは、2列目〜4列目(等間隔の6、5、4自由度)を比べる。
+     SRL_v4_equal6.xml は generate_arm_variants.py --with-6dof で作る(無ければスキップされる)
 """
 from pathlib import Path
 
@@ -24,6 +25,7 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 # =====================================
 MODELS = [
     ("6自由度 (v4)", "SRL_v4.xml"),
+    ("6自由度 等間隔", "SRL_v4_equal6.xml"),     # 無ければスキップ。 generate_arm_variants.py --with-6dof で作る
     ("5自由度 (v4.1)", "SRL_v4.1.xml"),
     ("4自由度 (v4.2)", "SRL_v4.2.xml"),
 ]
@@ -185,6 +187,8 @@ def print_table(results):
     print("=" * 96)
     print(f"※ 向きの自由度 = マス目({VOXEL * 100:.0f} cm)ごとに {K_PER_VOXEL} 個のサンプルを抜き出したときの、26方向のうち取れる方向の割合の平均")
     print(f"※ 器用な領域 = 取れる方向の割合が {DEXTEROUS_TH} 以上のマス目の体積。 理想的にランダムな向きなら、割合は約 {1 - (25 / 26) ** K_PER_VOXEL:.2f}")
+    print("※ 向きは「手先の軸の方向」だけを見ています。軸まわりの回転は含みません(3本指の対称なグリッパーでは影響が小さい)。")
+    print("※ ランダムなサンプリングなので、「取れる」ことと「サンプルに出やすい」ことが混ざります。自由度が少ないほど、実際より低く出ます。")
 
 
 # =====================================
@@ -251,10 +255,13 @@ def make_comparison(results, out_png):
 
 def main():
     results = []
-    for label, name in MODELS:
+    for i, (label, name) in enumerate(MODELS):
         path = PROJECT_DIR / "models" / name
         if not path.exists():
-            raise FileNotFoundError(f"{path} がありません。models フォルダに置いてください")
+            if i == 0:
+                raise FileNotFoundError(f"{path} がありません。models フォルダに置いてください")
+            print(f"\n[{name}] が見つからないのでスキップします")
+            continue
         T, A = sample_workspace(path, TARGET_VALID, MAX_RAW, CHECK_COLLISION, SEED)
         results.append((label, analyze(T, A), T, A))
     print_table(results)
