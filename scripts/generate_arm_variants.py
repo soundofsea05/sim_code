@@ -2,6 +2,7 @@
 SRL_v4.xml を元に、関節数を減らした腕のモデルを作る。
 
   SRL_v4.1.xml : 5自由度  (hand_yaw を削除)
+  SRL_v4.1.1.xml : 5自由度  (hand_yaw を削除、自由度配置を変更)
   SRL_v4.2.xml : 4自由度  (hand_yaw, hand_roll を削除)
   (--with-6dof を付けると) SRL_v4_equal6.xml : 6自由度を等間隔にしたもの(同じ条件で比べる用)
 
@@ -31,6 +32,7 @@ import numpy as np
 # 作るモデル: ファイル名 -> 残す関節(腕の根元から先端の順。名前は joint_ を除いたもの)
 VARIANTS = {
     "SRL_v4.1.xml": ["shoulder_roll", "shoulder_yaw", "elbow_pitch", "hand_roll", "hand_pitch"],
+    "SRL_v4.1.1.xml": ["shoulder_roll", "shoulder_yaw", "elbow_pitch", "hand_roll", "hand_pitch"],
     "SRL_v4.2.xml": ["shoulder_roll", "shoulder_yaw", "elbow_pitch", "hand_pitch"],
 }
 OPTIONAL = {
