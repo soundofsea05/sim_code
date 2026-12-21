@@ -26,7 +26,7 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 MODELS = [
     ("6自由度 (v4)", "SRL_v4.xml"),
     ("6自由度 等間隔", "SRL_v4_equal6.xml"),     # 無ければスキップ。 generate_arm_variants.py --with-6dof で作る
-    ("5自由度 (v4.1)", "SRL_v4.1.xml"),
+    ("5自由度 (v4.1.1)", "SRL_v4.1.1.xml"),
     ("4自由度 (v4.2)", "SRL_v4.2.xml"),
 ]
 TARGET_VALID = 300_000     # モデルごとに集める「干渉のない姿勢」の数(これに達するまでサンプリングを続ける)
