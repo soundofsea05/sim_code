@@ -8,7 +8,7 @@ from pathlib import Path
 # =====================================
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-MODEL_PATH = PROJECT_DIR / "models" / "SRL_v4.xml"
+MODEL_PATH = PROJECT_DIR / "models" / "SRL_v4.1.1.xml"
 
 model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
 data = mujoco.MjData(model)
@@ -39,8 +39,7 @@ JOINT_NAMES = [
     "joint_shoulder_yaw",
     "joint_elbow_pitch",
     "joint_hand_roll",
-    "joint_hand_pitch",
-    "joint_hand_yaw"
+    "joint_hand_pitch"
 ]
 
 joint_ids = []
