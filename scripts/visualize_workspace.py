@@ -23,15 +23,15 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 # =====================================
 # 設定
 # =====================================
-MODEL_NAME = "SRL_v4.xml"     # 腕の運動学は v4〜v6 で同じ。干渉判定が速い v4 を推奨
+MODEL_NAME = "SRL_v4.1.1.xml"     # 腕の運動学は v4〜v6 で同じ。干渉判定が速い v4 を推奨
 N_SAMPLES = 100_000           # サンプル数(増やすほど滑らか。10万で約10秒〜1分)
 CHECK_COLLISION = True        # True: 腕が板・他のリンクにぶつかる姿勢を除く
 SEED = 0
 
 ARM_JOINTS = [
     "joint_shoulder_roll", "joint_shoulder_yaw", "joint_elbow_pitch",
-    "joint_hand_roll", "joint_hand_pitch", "joint_hand_yaw",
-]
+    "joint_hand_roll", "joint_hand_pitch", 
+]   #joint_hand_yaw は v4.1.1 では使わないので除外
 TIP_SITE = "gripper_tip"
 
 # 向きの図の設定

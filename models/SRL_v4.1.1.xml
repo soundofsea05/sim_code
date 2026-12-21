@@ -50,7 +50,7 @@
                             <geom name="motor4_body" type="cylinder" size="0.025 0.025" quat="0.7071 0 0.7071 0" mass="0.35" rgba="0.2 0.8 0.3 1"/>
                             
                             <!-- Motor 5 : Hand Pitch -->
-                            <body name="motor5" pos="0.03 0 0">
+                            <body name="motor5" pos="0.05 0 0">
                                 <joint name="joint_hand_pitch" type="hinge" axis="0 1 0" range="-3.14 3.14" limited="true"/>
                                 <geom name="motor5_body" type="cylinder" size="0.025 0.025" quat="0.7071 0.7071 0 0" mass="0.35" rgba="0.2 0.4 1 1"/>
 
@@ -175,28 +175,28 @@
 
         <position name="motor1"
                   joint="joint_shoulder_roll"
-                  kp="65.847"
-                  kv="10.480"
+                  kp="104.956"
+                  kv="16.704"
                   ctrlrange="-3.14 3.14"
                   ctrllimited="true"/>
 
         <position name="motor2"
                   joint="joint_shoulder_yaw"
-                  kp="67.376"
-                  kv="10.723"
+                  kp="104.921"
+                  kv="16.699"
                   ctrlrange="-3.14 3.14"
                   ctrllimited="true"/>
 
         <position name="motor3"
                   joint="joint_elbow_pitch"
-                  kp="30.168"
-                  kv="4.801"
+                  kp="29.905"
+                  kv="4.760"
                   ctrlrange="-3.14 3.14"
                   ctrllimited="true"/>
 
         <position name="motor4"
                   joint="joint_hand_roll"
-                  kp="1.831"
+                  kp="1.829"
                   kv="0.291"
                   ctrlrange="-3.14 3.14"
                   ctrllimited="true"/>
