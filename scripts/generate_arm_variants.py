@@ -2,7 +2,6 @@
 SRL_v4.xml を元に、関節数を減らした腕のモデルを作る。
 
   SRL_v4.1.xml : 5自由度  (hand_yaw を削除)
-  SRL_v4.1.1.xml : 5自由度  (hand_yaw を削除、自由度配置を変更)
   SRL_v4.2.xml : 4自由度  (hand_yaw, hand_roll を削除)
   (--with-6dof を付けると) SRL_v4_equal6.xml : 6自由度を等間隔にしたもの(同じ条件で比べる用)
 
@@ -18,6 +17,13 @@ SRL_v4.xml を元に、関節数を減らした腕のモデルを作る。
   python generate_arm_variants.py             → models/ に SRL_v4.1.xml, SRL_v4.2.xml を書き出す
   python generate_arm_variants.py --with-6dof → SRL_v4_equal6.xml も書き出す
 別の組み合わせを作りたいときは、下の VARIANTS に、残す関節を書く。
+
+【関節の軸の並び順を比べたいとき】
+  python generate_arm_variants.py --candidates
+    → 5自由度で、関節の軸の並び(下の CANDIDATES)の違う候補を、models/SRL_c_<並び>.xml に書き出す。
+      並びは X=ロール(腕の軸まわり) Y=ピッチ Z=ヨー を、根元から先端の順に書いた文字列。
+      (例: XZYXY = 肩ロール・肩ヨー・肘ピッチ・手首ロール・手首ピッチ)
+      腕の長さ・関節の等間隔・ハンド・ゲインの計算は、他のモデルと同じ。
 """
 import re
 import sys
@@ -32,12 +38,21 @@ import numpy as np
 # 作るモデル: ファイル名 -> 残す関節(腕の根元から先端の順。名前は joint_ を除いたもの)
 VARIANTS = {
     "SRL_v4.1.xml": ["shoulder_roll", "shoulder_yaw", "elbow_pitch", "hand_roll", "hand_pitch"],
-    "SRL_v4.1.1.xml": ["shoulder_roll", "shoulder_yaw", "elbow_pitch", "hand_roll", "hand_pitch"],
     "SRL_v4.2.xml": ["shoulder_roll", "shoulder_yaw", "elbow_pitch", "hand_pitch"],
 }
 OPTIONAL = {
     "SRL_v4_equal6.xml": ["shoulder_roll", "shoulder_yaw", "elbow_pitch", "hand_roll", "hand_pitch", "hand_yaw"],
 }
+# 5自由度の軸の並びの候補(根元 → 先端。 X=ロール Y=ピッチ Z=ヨー)
+CANDIDATES = {
+    "XZYXY": "肩ロール-肩ヨー-肘ピッチ-手首ロール-手首ピッチ (v4.1。人の肩に近い構成)",
+    "XZYYZ": "肩ロール-肩ヨー-肘ピッチ-手首ピッチ-手首ヨー (手首を パン・チルト型にした v4.1)",
+    "ZYYXY": "ベース旋回-肩ピッチ-肘ピッチ-手首ロール-手首ピッチ (標準的な多関節アーム+手首ロール・ピッチ)",
+    "ZYYYZ": "ベース旋回-肩ピッチ-肘ピッチ-手首ピッチ-手首ヨー (標準的な多関節アーム+手首パン・チルト)",
+    "ZYYYX": "ベース旋回-肩ピッチ-肘ピッチ-手首ピッチ-手首ロール (古典的な5軸アーム。手先の向きは垂直面内のみ)",
+}
+AXIS_VEC = {"X": "1 0 0", "Y": "0 1 0", "Z": "0 0 1"}
+AXIS_QUAT = {"X": "0.7071 0 0.7071 0", "Y": "0.7071 0.7071 0 0", "Z": None}     # モーターの円柱の軸を、関節軸に合わせる向き
 GAIN_FN = 2.0          # ゲインの計算に使う固有振動数 [Hz]
 GAIN_SAMPLES = 3000    # ゲインの計算で、最大慣性を探すための姿勢の数
 
@@ -328,6 +343,30 @@ def make_variant(src_text, info, name, keep):
     return s, d, gains
 
 
+def make_candidate(src_text, info, seq):
+    """軸の並び seq (例 'XZYXY') の5自由度モデルを作る。モーターの大きさ・質量は、元のモデルの根元側から順に割り当てる"""
+    n = len(seq)
+    if n > len(info["order"]):
+        raise ValueError("元のモデルの関節数より多い並びは作れません")
+    joints, keep = {}, []
+    for i, ax in enumerate(seq):
+        src = info["joints"][info["order"][i]]
+        motor = dict(src["motor"])
+        motor["name"] = f"motor{i + 1}_body"
+        motor.pop("quat", None)
+        if AXIS_QUAT[ax]:
+            motor["quat"] = AXIS_QUAT[ax]
+        # 属性の順序を整える(name, type, size, quat, mass, rgba)
+        order = [k for k in ("name", "type", "size", "quat", "mass", "rgba") if k in motor] + [k for k in motor if k not in ("name", "type", "size", "quat", "mass", "rgba")]
+        motor = {k: motor[k] for k in order}
+        key = f"j{i + 1}_{ax.lower()}"
+        joints[key] = dict(n=i + 1, axis=AXIS_VEC[ax], range=src["range"], motor=motor)
+        keep.append(key)
+    info_c = dict(info)
+    info_c["joints"], info_c["order"] = joints, keep
+    return make_variant(src_text, info_c, f"SRL_c_{seq}.xml", keep)
+
+
 def main():
     project_dir = Path(__file__).resolve().parent.parent
     models = project_dir / "models"
@@ -340,6 +379,15 @@ def main():
     print(f"  最初の関節 {info['first_x']:g} m / 最後の関節 {info['last_x']:g} m / ハンドまで {info['hand_offset']:g} m"
           f"  → 最初の関節からハンド根元まで {reach:.4f} m")
     print(f"  リンク: 半径 {info['link_radius']:g} m, {info['link_mass_per_m']:.3f} kg/m")
+
+    if "--candidates" in sys.argv:
+        for seq, desc in CANDIDATES.items():
+            s, d, gains = make_candidate(src_text, info, seq)
+            name = f"SRL_c_{seq}.xml"
+            (models / name).write_text(s, encoding="utf-8")
+            print(f"\nwritten: {models / name}   {seq}  {desc}")
+            print(f"   間隔 {d:.4f} m   ゲイン: " + ", ".join(f"{k} {v[0]:.2f}/{v[1]:.3f}" for k, v in gains.items()))
+        return
 
     todo = dict(VARIANTS)
     if "--with-6dof" in sys.argv:
