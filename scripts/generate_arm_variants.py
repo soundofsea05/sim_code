@@ -44,6 +44,7 @@ OPTIONAL = {
     "SRL_v4_equal6.xml": ["shoulder_roll", "shoulder_yaw", "elbow_pitch", "hand_roll", "hand_pitch", "hand_yaw"],
 }
 # 5自由度の軸の並びの候補(根元 → 先端。 X=ロール Y=ピッチ Z=ヨー)
+# python generate_arm_variants.py --candidates で、SRL_c_<並び>.xml として書き出す
 CANDIDATES = {
     "XZYXY": "肩ロール-肩ヨー-肘ピッチ-手首ロール-手首ピッチ (v4.1。人の肩に近い構成)",
     "XZYYZ": "肩ロール-肩ヨー-肘ピッチ-手首ピッチ-手首ヨー (手首を パン・チルト型にした v4.1)",
@@ -380,6 +381,7 @@ def main():
           f"  → 最初の関節からハンド根元まで {reach:.4f} m")
     print(f"  リンク: 半径 {info['link_radius']:g} m, {info['link_mass_per_m']:.3f} kg/m")
 
+    # "--candidates" が指定されているときは、SRL_c_<並び>.xml を書き出す
     if "--candidates" in sys.argv:
         for seq, desc in CANDIDATES.items():
             s, d, gains = make_candidate(src_text, info, seq)
